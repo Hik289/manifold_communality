@@ -1,0 +1,91 @@
+python -m quantileadam.ordinal --task california --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/california_C50/fixed.json
+python -m quantileadam.ordinal --task california --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/california_C50/quantile_1e-2.json
+python -m quantileadam.ordinal --task california --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/california_C50/quantile_3e-2.json
+python -m quantileadam.ordinal --task california --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/california_C50/width_1e-2.json
+python -m quantileadam.ordinal --task california --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/california_C50/width_3e-2.json
+python -m quantileadam.ordinal --task california --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/california_C50/raw_1e-2.json
+python -m quantileadam.ordinal --task california --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/california_C50/raw_3e-2.json
+python -m quantileadam.ordinal --task california --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/california_C200/fixed.json
+python -m quantileadam.ordinal --task california --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/california_C200/quantile_1e-2.json
+python -m quantileadam.ordinal --task california --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/california_C200/quantile_3e-2.json
+python -m quantileadam.ordinal --task california --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/california_C200/width_1e-2.json
+python -m quantileadam.ordinal --task california --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/california_C200/width_3e-2.json
+python -m quantileadam.ordinal --task california --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/california_C200/raw_1e-2.json
+python -m quantileadam.ordinal --task california --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/california_C200/raw_3e-2.json
+python -m quantileadam.ordinal --task house_16H --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/house_16H_C50/fixed.json
+python -m quantileadam.ordinal --task house_16H --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/house_16H_C50/quantile_1e-2.json
+python -m quantileadam.ordinal --task house_16H --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/house_16H_C50/quantile_3e-2.json
+python -m quantileadam.ordinal --task house_16H --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/house_16H_C50/width_1e-2.json
+python -m quantileadam.ordinal --task house_16H --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/house_16H_C50/width_3e-2.json
+python -m quantileadam.ordinal --task house_16H --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/house_16H_C50/raw_1e-2.json
+python -m quantileadam.ordinal --task house_16H --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/house_16H_C50/raw_3e-2.json
+python -m quantileadam.ordinal --task house_16H --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/house_16H_C200/fixed.json
+python -m quantileadam.ordinal --task house_16H --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/house_16H_C200/quantile_1e-2.json
+python -m quantileadam.ordinal --task house_16H --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/house_16H_C200/quantile_3e-2.json
+python -m quantileadam.ordinal --task house_16H --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/house_16H_C200/width_1e-2.json
+python -m quantileadam.ordinal --task house_16H --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/house_16H_C200/width_3e-2.json
+python -m quantileadam.ordinal --task house_16H --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/house_16H_C200/raw_1e-2.json
+python -m quantileadam.ordinal --task house_16H --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/house_16H_C200/raw_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/kin8nm_C50/fixed.json
+python -m quantileadam.ordinal --task kin8nm --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/kin8nm_C50/quantile_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/kin8nm_C50/quantile_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/kin8nm_C50/width_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/kin8nm_C50/width_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/kin8nm_C50/raw_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/kin8nm_C50/raw_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/kin8nm_C200/fixed.json
+python -m quantileadam.ordinal --task kin8nm --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/kin8nm_C200/quantile_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/kin8nm_C200/quantile_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/kin8nm_C200/width_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/kin8nm_C200/width_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/kin8nm_C200/raw_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/kin8nm_C200/raw_3e-2.json
+python -m quantileadam.ordinal --task sulfur --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/sulfur_C50/fixed.json
+python -m quantileadam.ordinal --task sulfur --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/sulfur_C50/quantile_1e-2.json
+python -m quantileadam.ordinal --task sulfur --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/sulfur_C50/quantile_3e-2.json
+python -m quantileadam.ordinal --task sulfur --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/sulfur_C50/width_1e-2.json
+python -m quantileadam.ordinal --task sulfur --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/sulfur_C50/width_3e-2.json
+python -m quantileadam.ordinal --task sulfur --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/sulfur_C50/raw_1e-2.json
+python -m quantileadam.ordinal --task sulfur --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/sulfur_C50/raw_3e-2.json
+python -m quantileadam.ordinal --task sulfur --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/sulfur_C200/fixed.json
+python -m quantileadam.ordinal --task sulfur --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/sulfur_C200/quantile_1e-2.json
+python -m quantileadam.ordinal --task sulfur --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/sulfur_C200/quantile_3e-2.json
+python -m quantileadam.ordinal --task sulfur --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/sulfur_C200/width_1e-2.json
+python -m quantileadam.ordinal --task sulfur --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/sulfur_C200/width_3e-2.json
+python -m quantileadam.ordinal --task sulfur --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/sulfur_C200/raw_1e-2.json
+python -m quantileadam.ordinal --task sulfur --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/sulfur_C200/raw_3e-2.json
+python -m quantileadam.ordinal --task superconduct --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/superconduct_C50/fixed.json
+python -m quantileadam.ordinal --task superconduct --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/superconduct_C50/quantile_1e-2.json
+python -m quantileadam.ordinal --task superconduct --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/superconduct_C50/quantile_3e-2.json
+python -m quantileadam.ordinal --task superconduct --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/superconduct_C50/width_1e-2.json
+python -m quantileadam.ordinal --task superconduct --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/superconduct_C50/width_3e-2.json
+python -m quantileadam.ordinal --task superconduct --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/superconduct_C50/raw_1e-2.json
+python -m quantileadam.ordinal --task superconduct --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/superconduct_C50/raw_3e-2.json
+python -m quantileadam.ordinal --task superconduct --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/superconduct_C200/fixed.json
+python -m quantileadam.ordinal --task superconduct --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/superconduct_C200/quantile_1e-2.json
+python -m quantileadam.ordinal --task superconduct --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/superconduct_C200/quantile_3e-2.json
+python -m quantileadam.ordinal --task superconduct --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/superconduct_C200/width_1e-2.json
+python -m quantileadam.ordinal --task superconduct --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/superconduct_C200/width_3e-2.json
+python -m quantileadam.ordinal --task superconduct --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/superconduct_C200/raw_1e-2.json
+python -m quantileadam.ordinal --task superconduct --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/superconduct_C200/raw_3e-2.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/MiamiHousing2016_C50/fixed.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/MiamiHousing2016_C50/quantile_1e-2.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/MiamiHousing2016_C50/quantile_3e-2.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/MiamiHousing2016_C50/width_1e-2.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/MiamiHousing2016_C50/width_3e-2.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/MiamiHousing2016_C50/raw_1e-2.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 50 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/MiamiHousing2016_C50/raw_3e-2.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/MiamiHousing2016_C200/fixed.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/MiamiHousing2016_C200/quantile_1e-2.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/MiamiHousing2016_C200/quantile_3e-2.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/MiamiHousing2016_C200/width_1e-2.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/MiamiHousing2016_C200/width_3e-2.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/MiamiHousing2016_C200/raw_1e-2.json
+python -m quantileadam.ordinal --task MiamiHousing2016 --classes 200 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/MiamiHousing2016_C200/raw_3e-2.json
+python -m quantileadam.ordinal --task wine --classes 7 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/wine_C7/fixed.json
+python -m quantileadam.ordinal --task wine --classes 7 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/wine_C7/quantile_1e-2.json
+python -m quantileadam.ordinal --task wine --classes 7 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/wine_C7/quantile_3e-2.json
+python -m quantileadam.ordinal --task wine --classes 7 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/wine_C7/width_1e-2.json
+python -m quantileadam.ordinal --task wine --classes 7 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/wine_C7/width_3e-2.json
+python -m quantileadam.ordinal --task wine --classes 7 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/wine_C7/raw_1e-2.json
+python -m quantileadam.ordinal --task wine --classes 7 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/wine_C7/raw_3e-2.json

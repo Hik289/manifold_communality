@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantileadam"
+version = "1.0.0"
+description = "QuantileAdam: Adam for groups of ordered thresholds in quantile coordinates"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = ["torch>=2.0", "numpy>=1.22"]
+
+[project.optional-dependencies]
+experiments = ["scipy>=1.9", "scikit-learn>=1.1", "pandas>=1.4", "matplotlib>=3.5", "pymupdf>=1.22"]
+test = ["pytest>=7", "scipy>=1.9"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["quantileadam*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

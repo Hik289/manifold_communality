@@ -1,0 +1,291 @@
+<div align="center">
+  <h1>QuantileAdam: Adaptive Optimization of Ordered Thresholds in Quantile Coordinates</h1>
+  <p>
+    <a href="#-installation"><img alt="Python 3.9+" src="https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white"></a>
+    <a href="#-installation"><img alt="PyTorch 2.0+" src="https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C?logo=pytorch&logoColor=white"></a>
+    <a href="https://github.com/Hik289/manifold_communality/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/Hik289/manifold_communality/actions/workflows/ci.yml/badge.svg"></a>
+    <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-green.svg"></a>
+    <a href="#-citation"><img alt="Paper: ICML 2027 (under review)" src="https://img.shields.io/badge/Paper-ICML%202027%20(under%20review)-4B6EAF.svg"></a>
+    <a href="#-reproducing-the-experiments"><img alt="Runs: 2000 epochs" src="https://img.shields.io/badge/Runs-2000%20epochs-6f42c1.svg"></a>
+  </p>
+  <p>Official code for <b>QuantileAdam</b>, an Adam-type optimizer for groups of ordered thresholds (spline knots,<br>ordinal cutpoints, bin edges) that moves the data masses between consecutive thresholds instead of the thresholds.</p>
+  <p>
+    <a href="#-method"><img alt="Method" src="https://img.shields.io/badge/Method-1d8a4a?style=for-the-badge"></a>
+    <a href="#-theory-at-a-glance"><img alt="Theory" src="https://img.shields.io/badge/Theory-e0861a?style=for-the-badge"></a>
+    <a href="#-results"><img alt="Results" src="https://img.shields.io/badge/Results-2f6fd0?style=for-the-badge"></a>
+    <a href="#-quick-start"><img alt="Quick start" src="https://img.shields.io/badge/Quick%20start-7d4cc6?style=for-the-badge"></a>
+    <a href="#-reproducing-the-experiments"><img alt="Reproduce" src="https://img.shields.io/badge/Reproduce-3d4450?style=for-the-badge"></a>
+    <a href="#-citation"><img alt="Citation" src="https://img.shields.io/badge/Citation-8a8f98?style=for-the-badge"></a>
+  </p>
+</div>
+
+> Many models cut the line of a scalar variable with learned, ordered thresholds: the spline knots of
+> Kolmogorov–Arnold networks, the cutpoints of ordinal regression, the edges of learned bins. Adam moves each
+> threshold by about the same distance on that line, so it reorders thresholds where the data are dense and barely
+> moves those where the data are sparse. **QuantileAdam** runs Adam in **quantile coordinates**, the centred
+> log-masses of the data between consecutive thresholds. Every iterate stays ordered for any step size, every mass
+> changes by a bounded factor per step, the update is the same in any units of the variable, and the Fisher matrix
+> of bin membership has condition number below 2 after Adam's diagonal scaling.
+
+<p align="center">
+  <img src="assets/quantileadam_overview.png" width="100%" alt="Top row, one QuantileAdam iteration: the current thresholds under the law of the variable, (1) the quantile gradient from the raw gradient divided by the density and summed from the right, (2) Adam moments in quantile coordinates, (3) a multiplicative step on the bin masses and (4) the thresholds back through the quantile function. Bottom row: (a) one step of Adam on raw thresholds, which makes two dense thresholds cross, against one step of QuantileAdam, which keeps them ordered and moves the far threshold far; (b) the condition number of the Fisher matrix at equal masses, constant below 2 in quantile coordinates and growing like K squared in raw coordinates; (c) an increasing change of variables maps thresholds to thresholds and leaves the masses and the step unchanged.">
+</p>
+<p align="center"><i><b>Figure 1. One QuantileAdam iteration and why it helps.</b> Top: from the current thresholds and the law of the variable they cut, (1) the quantile gradient in closed form, (2) Adam moments in quantile coordinates, (3) a multiplicative step on the bin masses and (4) the thresholds back through the quantile function. Bottom: (a) one step of Adam on raw thresholds and of QuantileAdam from the same thresholds, (b) condition numbers of the Fisher matrix at equal masses, (c) an increasing change of variables.</i></p>
+
+## 📌 At a Glance
+
+| | |
+| :-- | :-- |
+| **Problem** | Train a group of ordered thresholds $`t_1<\dots<t_K`$ on a scalar variable $`X`$ jointly with the rest of a model: the knots of a spline, the cutpoints of an ordinal model, the edges of learned bins. |
+| **Method** | `QuantileAdam`: a chart $`F`$ of $`X`$ (a smoothed distribution function, stored as a quantile table and estimated online) maps the thresholds to the masses $`m`$ of the $`K+1`$ bins. Adam runs on the centred log-masses $`s=\mathrm{clr}(m)`$, and the thresholds come back as $`t_j=Q(\sum_{i<j}m_i)`$ with $`Q=F^{-1}`$. |
+| **Key quantity** | The bin masses. Their log-ratios are the natural parameters of bin membership, whose Fisher metric is the only geometry compatible with splitting and merging bins (Chentsov's theorem). |
+| **Guarantees** | Ordered iterates for every step size; a step of size $`\eta`$ changes every mass by a factor in $`[e^{-2C_\beta\eta},e^{2C_\beta\eta}]`$; exact equivariance under increasing changes of variables; Fisher condition number below 2 against $`\Theta(K^2)`$ in raw coordinates; far thresholds return in logarithmic time; the Adam stationarity rate with charts estimated online. |
+| **Evidence** | Single runs of 2000 epochs. Ordinal regression on six OpenML data sets: with about 200 classes Adam on raw cutpoints ends with up to 12% higher test NLL than QuantileAdam, and on Kin8nm the gap grows to 15% at 500 and 1000 classes; at 1000 classes raw Adam ends no better than fixed cutpoints. On Kin8nm QuantileAdam reaches its best validation loss after 120–140 epochs for every number of classes. |
+| **What is included** | The installable package, the training code of every run with its job list, the logged results, the scripts that turn them into the figures and tables of the paper, and tests that check the theory numerically. |
+| **Fast check** | `python -m pytest tests -q` (10 tests, a few seconds) and `python examples/quickstart.py` (CPU, a few seconds). |
+| **Full reproduction** | `bash scripts/reproduce_ordinal.sh`, `bash scripts/reproduce_kan.sh` and `bash scripts/reproduce_controlled.sh`, then `bash scripts/make_figures.sh`. |
+
+## 🧩 Method
+
+**Charts and quantile coordinates.** A chart is a smoothed distribution function $`F`$ of $`X`$, an increasing
+bijection $`\mathbb R\to(0,1)`$ with density $`p`$ and quantile function $`Q=F^{-1}`$. It sends ordered thresholds
+$`t_1<\dots<t_K`$ to the masses of the $`K+1`$ bins, a point of the open probability simplex,
+
+```math
+m_0=F(t_1),\qquad m_i=F(t_{i+1})-F(t_i),\qquad m_K=1-F(t_K),
+```
+
+and the quantile coordinates of $`t`$ are the centred log-masses
+
+```math
+s=\mathrm{clr}(m),\qquad t_j=Q\Bigl(\textstyle\sum_{i<j}\mathrm{softmax}(s)_i\Bigr).
+```
+
+Two thresholds that merge, and a threshold that leaves the data, both send a log-mass to $`-\infty`$: the boundary
+of the set of ordered thresholds lies at infinite distance.
+
+**One step.** With the raw gradient $`g=\nabla_t\ell`$, the Adam constants $`\beta_1,\beta_2,\epsilon`$ and the step
+size $`\eta`$, one QuantileAdam step has the four parts of Figure 1:
+
+```math
+\begin{aligned}
+h_j&=g_j/p(t_j),\qquad H_i=\textstyle\sum_{j>i}h_j,\qquad \gamma=m\odot\bigl(H-\langle m,H\rangle\mathbf 1\bigr) &&\text{(1) quantile gradient}\\
+\mu&\leftarrow\beta_1\mu+(1-\beta_1)\,\gamma,\qquad \nu\leftarrow\beta_2\nu+(1-\beta_2)\,\gamma^{2},\qquad d=\hat\mu/\bigl(\sqrt{\hat\nu}+\epsilon\bigr) &&\text{(2) moments in } s\\
+m_i&\leftarrow m_i\,e^{-\eta d_i}\big/\textstyle\sum_l m_le^{-\eta d_l} &&\text{(3) step on the masses}\\
+t_j&\leftarrow Q\bigl(\textstyle\sum_{i<j}m_i\bigr) &&\text{(4) back to thresholds}
+\end{aligned}
+```
+
+The quantile gradient $`\gamma=I(m)H`$, with $`I(m)=\mathrm{diag}(m)-mm^\top`$, is the exact gradient of the loss in
+quantile coordinates. Beyond Adam, a step costs one table search, two cumulative sums and one evaluation of $`Q`$ per
+group, $`O(K\log M)`$ operations.
+
+**Tabulated charts.** $`F`$ is stored as $`M=64`$ quantiles at the levels $`(r-\tfrac12)/M`$. Between table points
+$`F`$ is linear; beyond them it has Cauchy-type tails, so a threshold at distance $`D`$ from the data keeps a log-mass
+close to $`-\log D`$ and comes back in $`O(\log D)`$ steps. The first layer of a network gets its table once, from the
+training inputs; hidden layers and latent variables follow their inputs by an exponential moving average of batch
+quantile tables with weight $`\rho=0.01`$. Masses are floored at $`10^{-6}`$.
+
+**Baselines in the code.** `KnotOptimizer(mode=...)` implements all methods of the paper: `fixed` (fixed grid),
+`raw` (Adam on the thresholds, then sorting and a minimal-gap projection), `width` (Adam on the first threshold and the
+logarithms of the gaps) and `quantile` (QuantileAdam). The grid refresh of KANs, which resets the knots to quantiles of
+the current inputs every 20 epochs, is the `--knots refresh` option of `quantileadam.train`.
+
+## 📐 Theory at a Glance
+
+The paper proves every statement in a theory appendix of about 200 pages.
+
+| Property | QuantileAdam | Adam on raw thresholds |
+| :-- | :-- | :-- |
+| Order of the thresholds | kept for every step size | restored by sorting or a projection |
+| Change of a bin mass per step | a factor in $`[e^{-2C_\beta\eta},e^{2C_\beta\eta}]`$ | unbounded: a bin can empty in one step |
+| Units of $`X`$ | equivariant under every increasing change of variables | equivariant under shifts only |
+| Fisher condition number after diagonal scaling | $`\kappa_{\mathrm Q}<2`$ for every $`K`$ and every mass vector | $`\kappa_{\mathrm{raw}}\ge\tfrac1r\cot^2\tfrac{\pi}{2K+2}=\Theta(K^2)`$ |
+| Threshold that must reach the level $`1-\delta`$ of a Lomax tail | $`\lceil\log((1-\delta)/\delta)/(2\eta)\rceil`$ steps | $`\Omega(\delta^{-1/\alpha}/\eta)`$ steps |
+| Threshold beyond the chart table at distance $`D`$ | returns in $`O(\log D)`$ steps | returns in $`\Omega(D/\eta)`$ steps |
+
+Here $`r=m_{\max}/m_{\min}`$ and $`C_\beta=(1-\beta_1)/\sqrt{(1-\beta_2)(1-\beta_1^2/\beta_2)}`$ bounds an Adam
+direction. QuantileAdam also attains the stationarity rate of Adam when its charts are estimated while it runs.
+The losses of ordinal models, splines and bins see a threshold through the masses on its two sides. Losses
+that see each threshold only through its own level, such as a pinball loss for one quantile per threshold, are the
+dual case, in which raw coordinates are the better conditioned ones; the paper proves both sides of this duality.
+
+## 📊 Results
+
+**Ordinal regression.** A cumulative-logit model with a two-layer perceptron score is trained for 2000 epochs on six
+OpenML regression data sets cut into about 50 and about 200 classes of equal frequency, and on the seven grades of
+wine quality. Test negative log-likelihood (nats, lower is better) at the epoch selected on validation; the cutpoint
+step size of every learned method is selected on validation as well.
+
+| Data set | Classes | Fixed cutpoints | Adam, raw | Adam, log-gaps | **QuantileAdam** |
+| :-- | --: | --: | --: | --: | --: |
+| California | 49 | 3.400 | **2.970** | 2.981 | 2.977 |
+|  | 191 | 4.699 | 4.346 | 4.290 | **4.282** |
+| House-16H | 44 | 3.273 | 2.953 | 2.946 | **2.945** |
+|  | 173 | 4.530 | 4.231 | 4.166 | **4.156** |
+| Kin8nm | 50 | 3.372 | 2.545 | 2.554 | **2.526** |
+|  | 200 | 4.755 | 4.370 | 3.912 | **3.900** |
+| Sulfur | 50 | 3.432 | **2.950** | **2.950** | 2.961 |
+|  | 200 | 4.810 | 4.323 | **4.299** | 4.323 |
+| Superconduct | 50 | 3.391 | **2.753** | 2.766 | 2.786 |
+|  | 199 | 4.765 | 4.216 | **4.118** | 4.122 |
+| Miami housing | 50 | 3.338 | **2.482** | 2.505 | 2.507 |
+|  | 163 | 4.589 | 3.789 | 3.543 | **3.537** |
+| Wine quality | 7 | 1.915 | **1.030** | 1.034 | 1.035 |
+
+With about 50 classes the three learned methods are within 1.2% of each other. With about 200 classes Adam on raw
+cutpoints falls behind QuantileAdam on five of six data sets, by 12.1% on Kin8nm and 7.1% on Miami housing, and
+needs a median of 630 epochs to reach its best validation loss, against 240 for QuantileAdam. The two coordinate
+systems without an ordering constraint, log-gaps and quantile coordinates, stay within 0.6% of each other.
+
+**More classes.** On Kin8nm the excess test NLL of raw Adam over QuantileAdam grows with the number of classes:
+1.3% at 10 classes, 3.5% at 100, 12.1% at 200 and 15.3% at 1000, where raw Adam ends no better than fixed cutpoints.
+QuantileAdam reaches its best validation loss after 120–140 epochs for every number of classes; raw Adam needs 140
+epochs at 50 classes and 1600 at 1000.
+
+**Kolmogorov–Arnold networks.** The 561 runs of 2000 epochs on 51 regression tasks (Feynman equations, special
+functions, synthetic functions) are being completed; their records and tables will be added to `results/kan/`.
+
+## 💻 Installation
+
+```bash
+git clone https://github.com/Hik289/manifold_communality.git
+cd manifold_communality
+
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[experiments,test]"
+```
+
+`pip install -e .` alone installs the optimizer with its two dependencies, PyTorch and NumPy. The `experiments`
+extra adds SciPy, scikit-learn, pandas, Matplotlib and PyMuPDF for the data, the runs and the figures.
+
+## 🚀 Quick Start
+
+QuantileAdam works on any module that holds groups of ordered thresholds as a `(G, K)` parameter `knots`, has a
+`set_knots(t)` method and stores the latest `(n, G)` values of the variables the groups cut in `last_input`. The
+package provides such modules for generic thresholds (`Thresholds`), KAN layers (`quantileadam.kan.KANLayer`) and
+ordinal cutpoints (`quantileadam.ordinal.Cutpoints`). The example below trains the 49 cutpoints of a 50-class ordinal
+regression ([`examples/quickstart.py`](examples/quickstart.py)):
+
+```python
+import torch
+from quantileadam import QuantileAdam, Thresholds
+
+net = torch.nn.Sequential(torch.nn.Linear(d, 64), torch.nn.SiLU(), torch.nn.Linear(64, 1))
+cuts = Thresholds(torch.logit(torch.arange(1, C) / C))     # K = C - 1 cutpoints at equal masses
+opt = torch.optim.AdamW(net.parameters(), lr=1e-3)         # the rest of the model
+qopt = QuantileAdam([cuts], lr=1e-2)                       # the thresholds, in quantile coordinates
+
+def latent_sample(x):                                      # values of the variable the cutpoints cut
+    eta = net(x).squeeze(-1).detach().double()
+    return (eta + torch.logit(torch.rand_like(eta).clamp(1e-6, 1 - 1e-6))).unsqueeze(1)
+
+qopt.fit_charts({0: latent_sample(X)})                     # chart of module 0 from a sample
+for x, y in loader:
+    loss = nll(net(x).squeeze(-1), cuts.knots[0], y)       # cumulative-logit likelihood
+    opt.zero_grad(); qopt.zero_grad()
+    loss.backward()
+    cuts.last_input = latent_sample(x)                     # the chart follows the data
+    opt.step(); qopt.step()
+```
+
+For a KAN, pass the knot layers, `QuantileAdam(model.knot_layers(), lr=1e-2)`, fit the charts on a sample of the
+inputs of every layer and call `model.set_record(True)`, so that every layer keeps its latest inputs;
+`python -m quantileadam.train --task feyn:I.6.20 --knots quantile --knot_lr 1e-2` does all of this.
+
+## 🧪 Reproducing the Experiments
+
+```bash
+python experiments/prepare_data.py          # OpenML data sets -> data/tabular/ (see data/DATA_INSTRUCTIONS.md)
+bash scripts/reproduce_ordinal.sh           # 91 + 35 runs, CPU
+GPUS=0,1 bash scripts/reproduce_kan.sh      # 561 + 357 runs; without GPUS they run on WORKERS CPU processes
+bash scripts/reproduce_controlled.sh        # controlled problems with exact charts, CPU, a few minutes
+bash scripts/make_figures.sh                # figures and tables -> figures/out/
+```
+
+Every run is one line of a job list in [`experiments/jobs/`](experiments/jobs), a command of the form
+`python -m quantileadam.<train|ordinal> <arguments> --out results/<grid>/<task>/<run>.json`.
+[`experiments/run_jobs.py`](experiments/run_jobs.py) runs a list in parallel from the repository root and skips
+every run whose record exists, so an interrupted grid resumes where it stopped.
+
+| Experiment | Job list | Runs | Grid |
+| :-- | :-- | --: | :-- |
+| Ordinal regression | `ordinal_final.txt` | 91 | 13 (data set, classes) pairs; fixed, raw, log-gaps, QuantileAdam; cutpoint step sizes $`\{10^{-2},3\cdot10^{-2}\}`$ |
+| Number of classes | `ordinal_classes.txt` | 35 | Kin8nm with 10, 20, 100, 500 and 1000 classes |
+| KAN regression | `kan_final.txt` | 561 | 51 tasks; uniform grid, quantile grid, grid refresh, raw, log-gaps, QuantileAdam; knot step sizes |
+| KAN ablations | `kan_ablation*.txt` | 357 | table size $`M`$, chart weight $`\rho`$, natural-gradient scaling, initialization |
+
+All runs last 2000 epochs with a cosine schedule. Every reported number is the test metric at the epoch with the
+best validation metric, and the step size of the thresholds is selected on validation for every task and method.
+
+## ✅ Tests
+
+```bash
+python -m pytest tests -q
+```
+
+The tests check that
+
+- the closed-form quantile gradient $`\gamma=I(m)H`$ equals the autograd gradient in quantile coordinates;
+- the thresholds stay strictly ordered after steps of size 50;
+- one step of size $`\eta`$ changes every mass by a factor in $`[e^{-2\eta},e^{2\eta}]`$ (first Adam step);
+- QuantileAdam commutes with an increasing affine change of variables when the chart is transported;
+- the Fisher condition number in quantile coordinates obeys $`\kappa\le\min\{\frac{1-m_{\min}}{1-m_{\max}},2(1-m_{\min})\}<2`$;
+- in raw coordinates it equals $`\cot^2\frac{\pi}{2K+2}`$ at equal masses for every law;
+- the chart round-trips, its density matches finite differences and the B-splines form a partition of unity.
+
+## 📁 Repository Structure
+
+```text
+.
+├── src/quantileadam/
+│   ├── quantile.py        # QuantileChart: tabulated charts, masses, levels, densities, quantile function
+│   ├── optim.py           # QuantileAdam, KnotOptimizer (fixed, raw, log-gaps, quantile), Thresholds
+│   ├── kan.py             # KAN layers whose knots are parameters
+│   ├── train.py           # KAN training entry point (python -m quantileadam.train)
+│   ├── ordinal.py         # ordinal regression entry point (python -m quantileadam.ordinal)
+│   ├── data.py            # data loaders and synthetic functions
+│   ├── feynman.py         # Feynman equations
+│   └── special.py         # special functions
+├── experiments/
+│   ├── jobs/              # job lists of every grid in the paper
+│   ├── run_jobs.py        # parallel runner (CPU or GPUs), resumable
+│   ├── prepare_data.py    # downloads the OpenML data sets
+│   ├── theory_exp.py      # controlled problems with exact charts
+│   └── bench.py           # cost per step
+├── figures/               # figure and table scripts; data/ holds the controlled-problem records
+├── results/               # logged records of the final runs (one JSON file per run)
+├── scripts/               # reproduction entry points
+├── examples/quickstart.py
+├── tests/
+├── assets/quantileadam_overview.png
+├── data/DATA_INSTRUCTIONS.md
+├── pyproject.toml
+└── requirements.txt
+```
+
+## 🔁 Reproducibility Notes
+
+- **Release.** Source code, job lists, configuration defaults and runnable entry points are tracked here.
+- **Runs.** Each configuration is one run of 2000 epochs; the record stores its arguments, its learning curves, the
+  best epoch, the final thresholds and diagnostics such as knot crossings and empty intervals.
+- **Data.** Data sets are downloaded by `experiments/prepare_data.py` and are not tracked. The Feynman, special and
+  synthetic tasks are generated by the package.
+- **Reporting.** Tables and figures are regenerated from the records in `results/` by the scripts in `figures/`.
+
+## 📝 Citation
+
+```bibtex
+@inproceedings{quantileadam2027,
+  title     = {QuantileAdam: Adaptive Optimization of Ordered Thresholds in Quantile Coordinates},
+  author    = {Anonymous Authors},
+  booktitle = {Under review at the International Conference on Machine Learning (ICML)},
+  year      = {2027}
+}
+```
+
+## 📜 License
+
+This repository is released under the MIT License. See [`LICENSE`](LICENSE).

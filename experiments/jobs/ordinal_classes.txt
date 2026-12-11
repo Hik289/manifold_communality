@@ -1,0 +1,35 @@
+python -m quantileadam.ordinal --task kin8nm --classes 1000 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/kin8nm_C1000/quantile_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 1000 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/kin8nm_C1000/quantile_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 1000 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/kin8nm_C1000/width_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 1000 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/kin8nm_C1000/width_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 1000 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/kin8nm_C1000/raw_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 1000 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/kin8nm_C1000/raw_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 1000 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/kin8nm_C1000/fixed.json
+python -m quantileadam.ordinal --task kin8nm --classes 500 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/kin8nm_C500/quantile_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 500 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/kin8nm_C500/quantile_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 500 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/kin8nm_C500/width_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 500 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/kin8nm_C500/width_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 500 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/kin8nm_C500/raw_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 500 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/kin8nm_C500/raw_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 500 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/kin8nm_C500/fixed.json
+python -m quantileadam.ordinal --task kin8nm --classes 100 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/kin8nm_C100/quantile_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 100 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/kin8nm_C100/quantile_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 100 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/kin8nm_C100/width_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 100 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/kin8nm_C100/width_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 100 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/kin8nm_C100/raw_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 100 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/kin8nm_C100/raw_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 100 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/kin8nm_C100/fixed.json
+python -m quantileadam.ordinal --task kin8nm --classes 20 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/kin8nm_C20/quantile_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 20 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/kin8nm_C20/quantile_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 20 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/kin8nm_C20/width_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 20 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/kin8nm_C20/width_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 20 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/kin8nm_C20/raw_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 20 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/kin8nm_C20/raw_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 20 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/kin8nm_C20/fixed.json
+python -m quantileadam.ordinal --task kin8nm --classes 10 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 1e-2 --out results/ordinal/kin8nm_C10/quantile_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 10 --epochs 2000 --eval_every 20 --threads 1 --cuts quantile --cut_lr 3e-2 --out results/ordinal/kin8nm_C10/quantile_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 10 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 1e-2 --out results/ordinal/kin8nm_C10/width_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 10 --epochs 2000 --eval_every 20 --threads 1 --cuts width --cut_lr 3e-2 --out results/ordinal/kin8nm_C10/width_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 10 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 1e-2 --out results/ordinal/kin8nm_C10/raw_1e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 10 --epochs 2000 --eval_every 20 --threads 1 --cuts raw --cut_lr 3e-2 --out results/ordinal/kin8nm_C10/raw_3e-2.json
+python -m quantileadam.ordinal --task kin8nm --classes 10 --epochs 2000 --eval_every 20 --threads 1 --cuts fixed --out results/ordinal/kin8nm_C10/fixed.json
