@@ -52,9 +52,9 @@ def groups(k, tol=1e-3):
     return out
 
 
-TASKS = [('F_I.44.4', 'unif', 'Feynman I.44.4', None),
-         ('F_III.17.37', 'unif', 'Feynman III.17.37', None),
-         ('T_kink_gauss', 'gauss', 'kink, Gaussian design', [0.3, -0.4])]
+TASKS = [('F_III.17.37', 'unif', 'Feynman III.17.37', None),
+         ('S_lpmv_m_2', 'unif', 'Associated Legendre, $m=2$', None),
+         ('T_multi4_unif', 'unif', 'Four-term synthetic function', None)]
 W, H = style.FULL, 1.72
 fig, axes = plt.subplots(1, 3, figsize=(W, H))
 for ax, (task, design, title, feats) in zip(axes, TASKS):
@@ -66,6 +66,9 @@ for ax, (task, design, title, feats) in zip(axes, TASKS):
     dens = dens / dens.max() * 0.36
     ax.fill_between(xs, 0, dens, color='#e8e8e8', lw=0, zorder=1)
     ax.plot(xs, dens, color='#b5b5b5', lw=0.6, zorder=1)
+    if design == 'unif':
+        for xb in (-1.0, 1.0):
+            ax.plot([xb, xb], [0.36, 0.95], color='#b5b5b5', lw=0.6, ls=(0, (2, 2)), zorder=1)
     if feats:
         for x0 in feats:
             ax.axvline(x0, color='#c0392b', lw=0.6, ls=(0, (3, 2)), zorder=1)
@@ -97,9 +100,8 @@ for ax, (task, design, title, feats) in zip(axes, TASKS):
     style.panel_label(ax, title)
 handles = [Line2D([], [], color=C['raw'], lw=1.4, label='Adam, raw (top rail)'),
            Line2D([], [], color=C['quantile'], lw=1.4, label='QuantileAdam (bottom rail)'),
-           Line2D([], [], color='#b5b5b5', lw=4, alpha=0.5, label='law of the input'),
-           Line2D([], [], color='#c0392b', lw=0.8, ls=(0, (3, 2)), label='cusp and step of the target')]
-fig.legend(handles=handles, loc='upper center', ncol=4, fontsize=7, bbox_to_anchor=(0.5, 1.0), borderaxespad=0.1,
+           Line2D([], [], color='#b5b5b5', lw=4, alpha=0.5, label='law of the input')]
+fig.legend(handles=handles, loc='upper center', ncol=3, fontsize=7, bbox_to_anchor=(0.5, 1.0), borderaxespad=0.1,
            handlelength=1.8, columnspacing=1.4)
 RECT = (0, 0, 1, 0.88)
 fig.tight_layout(w_pad=1.2, rect=RECT)

@@ -15,7 +15,7 @@ FAMS = ['raw', 'width', 'quantile']
 SHORT = {'raw': 'Adam, raw', 'width': 'Adam, log-gaps', 'quantile': 'QuantileAdam'}
 Cs = sorted(c for (t, c) in rows if t == 'kin8nm' and all(f in rows[('kin8nm', c)] for f in FAMS))
 print('class counts', Cs)
-W, H = style.COL, 1.62
+W, H = style.COL, 1.80
 
 
 def xaxis(ax):
