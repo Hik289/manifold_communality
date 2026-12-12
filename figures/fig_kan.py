@@ -84,15 +84,16 @@ ax.set_xlim(lo, hi); ax.set_ylim(lo, hi)
 ax.set_aspect('equal', adjustable='box')
 tk = [v for v in [0.125, 0.25, 0.5, 1, 2, 4, 8] if lo <= v <= hi]
 tl = [('%g' % v) for v in tk]
-ax.set_xticks(tk); ax.set_xticklabels(tl); ax.set_yticks(tk); ax.set_yticklabels(tl)
+tkx = [v for v in tk if v >= 0.25]
+ax.set_xticks(tkx); ax.set_xticklabels([('%g' % v) for v in tkx]); ax.set_yticks(tk); ax.set_yticklabels(tl)
 ax.xaxis.set_minor_locator(plt.NullLocator()); ax.yaxis.set_minor_locator(plt.NullLocator())
 ax.set_xlabel('Adam, raw / uniform grid'); ax.set_ylabel('QuantileAdam / uniform grid')
 nb, nw = int((ys < xs / 1.03).sum()), int((ys > xs * 1.03).sum())
 ax.text(0.97, 0.05, f'QuantileAdam better\nby >3%: {nb} tasks', transform=ax.transAxes, ha='right', va='bottom',
         fontsize=6.2, color=C['quantile'])
 ax.text(0.04, 0.96, f'worse by >3%: {nw}', transform=ax.transAxes, ha='left', va='top', fontsize=6.2, color='#555555')
-ax.legend(loc='upper left', bbox_to_anchor=(0.0, 0.86), fontsize=5.8, handletextpad=0.2, borderaxespad=0.2,
-          labelspacing=0.15, markerscale=0.9)
+ax.legend(loc='lower right', bbox_to_anchor=(1.0, 0.17), fontsize=5.8, handletextpad=0.2, borderaxespad=0.2,
+          labelspacing=0.15, markerscale=0.9, frameon=False)
 style.panel_label(ax, '(c) Per task')
 
 handles = [Line2D([], [], color=C[f], lw=LW[f] + 0.3, label=SHORT[f]) for f in FAMS]

@@ -18,7 +18,7 @@ VARIANTS = [  # (file, base file, description)
     ('M256', 'quantile_1e-2', r'Table with $M=256$ levels'),
     ('rho0.001', 'quantile_1e-2', r'EMA weight $\rho=10^{-3}$ (default $10^{-2}$)'),
     ('rho0.1', 'quantile_1e-2', r'EMA weight $\rho=10^{-1}$'),
-    ('natural', 'quantile_1e-2', r'Natural gradient in place of Adam scaling'),
+    ('natural', 'quantile_1e-2', r'Adam on the natural gradient $\gamma_i/m_i$'),
     ('init_mass', 'quantile_1e-2', r'Start from the equal-mass grid'),
     ('raw_init_mass', 'raw_3e-3', r'Adam, raw: start from the equal-mass grid'),
 ]

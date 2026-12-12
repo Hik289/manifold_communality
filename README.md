@@ -143,8 +143,30 @@ systems without an ordering constraint, log-gaps and quantile coordinates, stay 
 QuantileAdam reaches its best validation loss after 120–140 epochs for every number of classes; raw Adam needs 140
 epochs at 50 classes and 1600 at 1000.
 
-**Kolmogorov–Arnold networks.** The 561 runs of 2000 epochs on 51 regression tasks (Feynman equations, special
-functions, synthetic functions) are being completed; their records and tables will be added to `results/kan/`.
+**Kolmogorov–Arnold networks.** KANs with cubic splines on 10 intervals (11 learned knots per input) are trained for
+2000 epochs on 51 regression tasks: 24 Feynman equations, the 15 special functions of the KAN benchmark and 12
+synthetic functions. Test RMSE at the epoch selected on validation, divided by that of the fixed uniform grid and
+averaged geometrically over the tasks of each suite (lower is better); the knot step size of every learned method is
+selected on validation for every task.
+
+| Method | Feynman (24) | Special (15) | Synthetic (12) | All (51) | Best on | Knot crossings per run |
+| :-- | --: | --: | --: | --: | --: | --: |
+| Fixed uniform grid | 1.000 | 1.000 | 1.000 | 1.000 | 4 | 0 |
+| Fixed quantile grid | 1.300 | 1.367 | 1.377 | 1.337 | 1 | 0 |
+| Grid refresh | 1.275 | 0.904 | 0.792 | 1.030 | 11 | 0 |
+| Adam, log-gaps | 0.890 | 0.831 | 0.797 | 0.850 | 5 | 0 |
+| Adam, raw knots | 0.819 | 0.856 | **0.459** | 0.724 | 14 | 12810 (median) |
+| **QuantileAdam** | **0.748** | **0.805** | 0.513 | **0.700** | **16** | 0 |
+
+QuantileAdam has the lowest average error on the Feynman equations, the special functions and all tasks, 9%, 6% and
+3% below Adam on raw knots, and it never reorders a knot, while raw Adam reorders two knots of a spline a median of
+12810 times per run and leaves 14% of the first-layer intervals without data. Raw Adam is better on the synthetic
+suite, where a kink or a step of the target needs knots stacked at one location: a loss that sees each knot through
+its own level, the case in which the paper proves raw coordinates to be the better conditioned ones.
+
+**Ablations** (51 KAN tasks, ratio of test RMSE to the default QuantileAdam, geometric mean): a chart table with 16
+levels 0.961, with 256 levels 1.030; chart EMA weight 0.001 0.962, 0.1 1.046; Adam on the natural gradient 1.010;
+starting QuantileAdam from the equal-mass grid 1.265 (raw Adam from the same start: 1.271 of raw Adam).
 
 ## 💻 Installation
 
