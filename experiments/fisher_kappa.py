@@ -1,6 +1,10 @@
 """Condition numbers of the Jacobi-normalized Fisher matrix of bin membership in three coordinate systems,
-at equal masses, as functions of K (data for the conditioning panel)."""
+at equal masses, as functions of K.
+
+    python experiments/fisher_kappa.py [out.json]   # default results/controlled/fisher_kappa.json"""
 import json
+import os
+import sys
 import numpy as np
 from scipy import stats
 
@@ -49,4 +53,6 @@ if __name__ == '__main__':
             kr, kl, kq = kappas(law, K)
             res[f'{name}|{K}'] = dict(raw=kr, loggap=kl, quantile=kq, cot2=1 / np.tan(np.pi / (2 * K + 2)) ** 2)
             print(f'{name:8s} K={K:4d}  raw {kr:10.2f} (cot^2 {res[f"{name}|{K}"]["cot2"]:10.2f})  log-gap {kl:12.2f}  quantile {kq:.4f}')
-    json.dump(res, open('data/fisher_kappa.json', 'w'), indent=1)
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join('results', 'controlled', 'fisher_kappa.json')
+    os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
+    json.dump(res, open(out, 'w'), indent=1)

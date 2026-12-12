@@ -41,9 +41,9 @@
 | **Key quantity** | The bin masses. Their log-ratios are the natural parameters of bin membership, whose Fisher metric is the only geometry compatible with splitting and merging bins (Chentsov's theorem). |
 | **Guarantees** | Ordered iterates for every step size; a step of size $`\eta`$ changes every mass by a factor in $`[e^{-2C_\beta\eta},e^{2C_\beta\eta}]`$; exact equivariance under increasing changes of variables; Fisher condition number below 2 against $`\Theta(K^2)`$ in raw coordinates; far thresholds return in logarithmic time; the Adam stationarity rate with charts estimated online. |
 | **Evidence** | Single runs of 2000 epochs. Kolmogorov–Arnold networks on 51 regression tasks: QuantileAdam has the lowest average test RMSE, 9% below Adam on raw knots on the Feynman equations and 3% over all tasks, and never reorders a knot, while raw Adam reorders knots about 10⁴ times per run. Ordinal regression on six OpenML data sets: with about 200 classes Adam on raw cutpoints ends with up to 12% higher test NLL than QuantileAdam, and on Kin8nm the gap grows to 15% at 500 and 1000 classes, where raw Adam ends no better than fixed cutpoints. |
-| **What is included** | The installable package, the training code of every run with its job list, the logged results, the scripts that turn them into the figures and tables of the paper, and tests that check the theory numerically. |
+| **What is included** | The installable package, the training code of every run with its job list, the logged record of every run, a script that recomputes every result table from these records, and tests that check the theory numerically. |
 | **Fast check** | `python -m pytest tests -q` (10 tests, a few seconds) and `python examples/quickstart.py` (CPU, a few seconds). |
-| **Full reproduction** | `bash scripts/reproduce_ordinal.sh`, `bash scripts/reproduce_kan.sh` and `bash scripts/reproduce_controlled.sh`, then `bash scripts/make_figures.sh`. |
+| **Full reproduction** | `bash scripts/reproduce_ordinal.sh`, `bash scripts/reproduce_kan.sh` and `bash scripts/reproduce_controlled.sh`, then `python experiments/summarize.py`. |
 
 ## 🧩 Method
 
@@ -112,12 +112,44 @@ dual case, in which raw coordinates are the better conditioned ones; the paper p
 
 ## 📊 Results
 
-**Ordinal regression.** A cumulative-logit model with a two-layer perceptron score is trained for 2000 epochs on six
-OpenML regression data sets cut into about 50 and about 200 classes of equal frequency, and on the seven grades of
-wine quality. Test negative log-likelihood (nats, lower is better) at the epoch selected on validation; the cutpoint
-step size of every learned method is selected on validation as well.
+<p align="center">
+  <img src="assets/quantileadam_results.png" width="100%" alt="Three panels. (a) Kolmogorov-Arnold networks on 51 regression tasks: test RMSE relative to the fixed uniform grid, geometric mean; QuantileAdam 0.70, Adam on raw knots 0.72, Adam on log-gaps 0.85, uniform grid 1.00, grid refresh 1.03, quantile grid 1.34. (b) Final knots of one first-layer spline on Feynman I.44.4: Adam on raw knots stacks knots on one point and moves three knots beyond the inputs, leaving 5 of 10 intervals empty; QuantileAdam leaves none empty. (c) Ordinal regression on Kin8nm: the excess test NLL of Adam on raw cutpoints over QuantileAdam grows from about 1% at 10 classes to 15% at 500 and 1000 classes, while Adam on log-gaps stays within about 1%.">
+</p>
+<p align="center"><i><b>Figure 2. Results at a glance.</b> (a) Kolmogorov–Arnold networks: test RMSE relative to the fixed uniform grid, geometric mean over 51 regression tasks. (b) Final knots of one first-layer spline for Adam on raw knots and for QuantileAdam. (c) Ordinal regression on Kin8nm: excess test NLL of Adam on raw cutpoints and on log-gaps over QuantileAdam as the number of classes grows.</i></p>
 
-| Data set | Classes | Fixed cutpoints | Adam, raw | Adam, log-gaps | **QuantileAdam** |
+Every configuration is trained once for 2000 epochs. For every task and method the step size of the thresholds is
+selected on validation, and the reported number is the test metric at the epoch with the best validation metric.
+`python experiments/summarize.py` recomputes every table below from the records in [`results/`](results).
+
+**Kolmogorov–Arnold networks.** KANs with cubic splines on 10 intervals (11 learned knots per input) on 51
+regression tasks: 24 Feynman equations, the 15 special functions of the KAN benchmark and 12 synthetic functions.
+Test RMSE divided by that of the fixed uniform grid, geometric mean over the tasks of each suite (lower is better).
+
+| Method | Feynman (24) | Special (15) | Synthetic (12) | All (51) | Wins | Knot crossings | Empty intervals |
+| :-- | --: | --: | --: | --: | --: | --: | --: |
+| Fixed uniform grid | 1.00 | 1.00 | 1.00 | 1.00 | 4 | 0 | 0% |
+| Fixed quantile grid | 1.30 | 1.37 | 1.38 | 1.34 | 1 | 0 | 0% |
+| Grid refresh | 1.27 | 0.90 | 0.79 | 1.03 | 11 | 0 | 0% |
+| Adam, log-gaps | 0.89 | 0.83 | 0.80 | 0.85 | 5 | 0 | 1% |
+| Adam, raw | 0.82 | 0.86 | **0.46** | 0.72 | 14 | 1.3·10⁴ | 14% |
+| **QuantileAdam** | **0.75** | **0.80** | 0.51 | **0.70** | **16** | 0 | 1% |
+| *QuantileAdam vs. Adam, raw* | −9% | −6% | +12% | −3% |  |  |  |
+
+<sub>Wins: tasks on which the method has the lowest test RMSE. Knot crossings: median number of knot reorderings per
+run. Empty intervals: first-layer knot intervals without training inputs at the end of training.</sub>
+
+QuantileAdam has the lowest average error on the Feynman equations, on the special functions and over all tasks,
+and the most wins. It never reorders a knot, while raw Adam reorders knots a median of 1.3·10⁴ times per run and
+leaves 14% of the first-layer intervals without data. Raw Adam is better on the synthetic suite, whose kinks and steps
+need several knots at one point: there the loss sees each knot through its own level, the case in which the paper
+proves raw coordinates to be the better conditioned ones.
+
+**Ordinal regression.** A cumulative-logit model with a two-layer perceptron score on six OpenML regression data
+sets cut into about 50 and about 200 classes of equal frequency, and on the seven grades of wine quality. Test
+negative log-likelihood (nats, lower is better); C is the number of classes, and the last rows give the change of
+QuantileAdam against Adam on raw cutpoints, geometric mean over the data sets.
+
+| Data set | C | Fixed | Adam, raw | Adam, log-gaps | **QuantileAdam** |
 | :-- | --: | --: | --: | --: | --: |
 | California | 49 | 3.400 | **2.970** | 2.981 | 2.977 |
 |  | 191 | 4.699 | 4.346 | 4.290 | **4.282** |
@@ -132,41 +164,42 @@ step size of every learned method is selected on validation as well.
 | Miami housing | 50 | 3.338 | **2.482** | 2.505 | 2.507 |
 |  | 163 | 4.589 | 3.789 | 3.543 | **3.537** |
 | Wine quality | 7 | 1.915 | **1.030** | 1.034 | 1.035 |
+| *QuantileAdam vs. Adam, raw, C ≈ 50* |  |  |  |  | ±0% |
+| *QuantileAdam vs. Adam, raw, C ≈ 200* |  |  |  |  | −4% |
 
-With about 50 classes the three learned methods are within 1.2% of each other. With about 200 classes Adam on raw
-cutpoints falls behind QuantileAdam on five of six data sets, by 12.1% on Kin8nm and 7.1% on Miami housing, and
-needs a median of 630 epochs to reach its best validation loss, against 240 for QuantileAdam. The two coordinate
-systems without an ordering constraint, log-gaps and quantile coordinates, stay within 0.6% of each other.
+With about 50 classes every class holds many points and the three learned methods agree. With about 200 classes raw
+Adam falls behind QuantileAdam on five of six data sets. On Kin8nm the gap grows with the number of classes; at 1000
+classes raw Adam ends no better than fixed cutpoints, while QuantileAdam reaches its best validation loss within 140
+epochs for every number of classes:
 
-**More classes.** On Kin8nm the excess test NLL of raw Adam over QuantileAdam grows with the number of classes:
-1.3% at 10 classes, 3.5% at 100, 12.1% at 200 and 15.3% at 1000, where raw Adam ends no better than fixed cutpoints.
-QuantileAdam reaches its best validation loss after 120–140 epochs for every number of classes; raw Adam needs 140
-epochs at 50 classes and 1600 at 1000.
+| Classes | 10 | 20 | 50 | 100 | 200 | 500 | 1000 |
+| :-- | --: | --: | --: | --: | --: | --: | --: |
+| Excess test NLL of Adam, raw | +1.3% | +0.4% | +0.8% | +3.5% | +12.1% | +15.4% | +15.3% |
+| Excess test NLL of Adam, log-gaps | +0.7% | +1.0% | +1.1% | +0.7% | +0.3% | +0.3% | +0.1% |
+| Best epoch of Adam, raw | 180 | 180 | 140 | 340 | 580 | 960 | 1600 |
+| Best epoch of **QuantileAdam** | 140 | 140 | 120 | 120 | 120 | 120 | 140 |
 
-**Kolmogorov–Arnold networks.** KANs with cubic splines on 10 intervals (11 learned knots per input) are trained for
-2000 epochs on 51 regression tasks: 24 Feynman equations, the 15 special functions of the KAN benchmark and 12
-synthetic functions. Test RMSE at the epoch selected on validation, divided by that of the fixed uniform grid and
-averaged geometrically over the tasks of each suite (lower is better); the knot step size of every learned method is
-selected on validation for every task.
+**Controlled problems and ablations.** With exact charts, one step size of QuantileAdam reaches the same final KL to
+the target masses of 16 or 64 cutpoints under seven laws of the latent variable, from a uniform to a Pareto law,
+while the best KL of raw Adam varies by a factor of 11 (16 cutpoints) and 316 (64 cutpoints) across the laws. One
+threshold reaches the level 1 − 10⁻⁴ of a Pareto law from its median in 314 steps of QuantileAdam, and not within
+2·10⁴ steps of raw Adam. On the KAN benchmark the settings of the chart matter little, while starting from the
+equal-mass grid of the initial inputs instead of the uniform grid raises the test RMSE of both QuantileAdam and raw
+Adam by about a quarter:
 
-| Method | Feynman (24) | Special (15) | Synthetic (12) | All (51) | Best on | Knot crossings per run |
-| :-- | --: | --: | --: | --: | --: | --: |
-| Fixed uniform grid | 1.000 | 1.000 | 1.000 | 1.000 | 4 | 0 |
-| Fixed quantile grid | 1.300 | 1.367 | 1.377 | 1.337 | 1 | 0 |
-| Grid refresh | 1.275 | 0.904 | 0.792 | 1.030 | 11 | 0 |
-| Adam, log-gaps | 0.890 | 0.831 | 0.797 | 0.850 | 5 | 0 |
-| Adam, raw knots | 0.819 | 0.856 | **0.459** | 0.724 | 14 | 12810 (median) |
-| **QuantileAdam** | **0.748** | **0.805** | 0.513 | **0.700** | **16** | 0 |
+| Variant | Ratio | Better | Worse |
+| :-- | --: | --: | --: |
+| **QuantileAdam** (default) | 1.00 | – | – |
+| Chart table with M = 16 levels (default 64) | 0.96 | 27 | 21 |
+| Chart table with M = 256 levels | 1.03 | 23 | 23 |
+| Chart weight ρ = 0.001 (default 0.01) | 0.96 | 23 | 19 |
+| Chart weight ρ = 0.1 | 1.05 | 19 | 29 |
+| Adam on the natural gradient γᵢ/mᵢ | 1.01 | 29 | 17 |
+| Start from the equal-mass grid | 1.26 | 16 | 33 |
+| Adam, raw knots: start from the equal-mass grid | 1.27 | 19 | 29 |
 
-QuantileAdam has the lowest average error on the Feynman equations, the special functions and all tasks, 9%, 6% and
-3% below Adam on raw knots, and it never reorders a knot, while raw Adam reorders two knots of a spline a median of
-12810 times per run and leaves 14% of the first-layer intervals without data. Raw Adam is better on the synthetic
-suite, where a kink or a step of the target needs knots stacked at one location: a loss that sees each knot through
-its own level, the case in which the paper proves raw coordinates to be the better conditioned ones.
-
-**Ablations** (51 KAN tasks, ratio of test RMSE to the default QuantileAdam, geometric mean): a chart table with 16
-levels 0.961, with 256 levels 1.030; chart EMA weight 0.001 0.962, 0.1 1.046; Adam on the natural gradient 1.010;
-starting QuantileAdam from the equal-mass grid 1.265 (raw Adam from the same start: 1.271 of raw Adam).
+<sub>Ratio: test RMSE of the variant divided by that of the default configuration (for the last row, of raw Adam),
+geometric mean over the 51 tasks. Better, worse: tasks on which the variant is more than 3% better or worse.</sub>
 
 ## 💻 Installation
 
@@ -181,7 +214,7 @@ python -m pip install -e ".[experiments,test]"
 ```
 
 `pip install -e .` alone installs the optimizer with its two dependencies, PyTorch and NumPy. The `experiments`
-extra adds SciPy, scikit-learn, pandas, Matplotlib and PyMuPDF for the data, the runs and the figures.
+extra adds SciPy, scikit-learn and pandas for the data and the runs.
 
 ## 🚀 Quick Start
 
@@ -224,7 +257,7 @@ python experiments/prepare_data.py          # OpenML data sets -> data/tabular/ 
 bash scripts/reproduce_ordinal.sh           # 91 + 35 runs, CPU
 GPUS=0,1 bash scripts/reproduce_kan.sh      # 561 + 357 runs; without GPUS they run on WORKERS CPU processes
 bash scripts/reproduce_controlled.sh        # controlled problems with exact charts, CPU, a few minutes
-bash scripts/make_figures.sh                # figures and tables -> figures/out/
+python experiments/summarize.py             # every result table, recomputed from results/
 ```
 
 Every run is one line of a job list in [`experiments/jobs/`](experiments/jobs), a command of the form
@@ -238,6 +271,7 @@ every run whose record exists, so an interrupted grid resumes where it stopped.
 | Number of classes | `ordinal_classes.txt` | 35 | Kin8nm with 10, 20, 100, 500 and 1000 classes |
 | KAN regression | `kan_final.txt` | 561 | 51 tasks; uniform grid, quantile grid, grid refresh, raw, log-gaps, QuantileAdam; knot step sizes |
 | KAN ablations | `kan_ablation*.txt` | 357 | table size $`M`$, chart weight $`\rho`$, natural-gradient scaling, initialization |
+| Controlled problems | `scripts/reproduce_controlled.sh` | – | Fisher condition numbers; cutpoints under seven laws; a far threshold |
 
 All runs last 2000 epochs with a cosine schedule. Every reported number is the test metric at the epoch with the
 best validation metric, and the step size of the thresholds is selected on validation for every task and method.
@@ -275,14 +309,15 @@ The tests check that
 │   ├── jobs/              # job lists of every grid in the paper
 │   ├── run_jobs.py        # parallel runner (CPU or GPUs), resumable
 │   ├── prepare_data.py    # downloads the OpenML data sets
-│   ├── theory_exp.py      # controlled problems with exact charts
+│   ├── controlled.py      # controlled problems with exact charts
+│   ├── fisher_kappa.py    # Fisher condition numbers at equal masses
+│   ├── summarize.py       # result tables from the records in results/
 │   └── bench.py           # cost per step
-├── figures/               # figure and table scripts; data/ holds the controlled-problem records
-├── results/               # logged records of the final runs (one JSON file per run)
+├── results/               # one JSON record per run: kan/, kan_ablation/, ordinal/, controlled/
 ├── scripts/               # reproduction entry points
 ├── examples/quickstart.py
 ├── tests/
-├── assets/quantileadam_overview.png
+├── assets/                # README figures
 ├── data/DATA_INSTRUCTIONS.md
 ├── pyproject.toml
 └── requirements.txt
@@ -295,7 +330,8 @@ The tests check that
   best epoch, the final thresholds and diagnostics such as knot crossings and empty intervals.
 - **Data.** Data sets are downloaded by `experiments/prepare_data.py` and are not tracked. The Feynman, special and
   synthetic tasks are generated by the package.
-- **Reporting.** Tables and figures are regenerated from the records in `results/` by the scripts in `figures/`.
+- **Reporting.** Every result table is recomputed from the records in `results/` by `experiments/summarize.py`;
+  the selection rule (validation step size, validation epoch) is applied in that script.
 
 ## 📝 Citation
 
