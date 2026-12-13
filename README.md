@@ -71,13 +71,13 @@ bijection $`\mathbb R\to(0,1)`$ with density $`p`$ and quantile function $`Q=F^{
 thresholds $`t_1\lt \dots\lt t_K`$ to the masses of their $`K+1`$ bins, a point of the open probability simplex:
 
 ```math
-m_0=F(t_1),\qquad m_i=F(t_{i+1})-F(t_i)\quad(1\le i<K),\qquad m_K=1-F(t_K).
+m_0=F(t_1),\qquad m_i=F(t_{i+1})-F(t_i)\quad(1\le i\lt K),\qquad m_K=1-F(t_K).
 ```
 
 The mass coordinates are the centred log-masses, and the quantile function recovers the thresholds:
 
 ```math
-s_i=\log m_i-\frac{1}{K+1}\sum_{r=0}^{K}\log m_r,\qquad t_j=Q\Bigl(\sum_{i<j}\mathrm{softmax}(s)_i\Bigr).
+s_i=\log m_i-\frac{1}{K+1}\sum_{r=0}^{K}\log m_r,\qquad t_j=Q\Bigl(\sum_{i\lt j}\mathrm{softmax}(s)_i\Bigr).
 ```
 
 Two thresholds that meet, or a threshold that leaves the data, send a log-mass to $`-\infty`$: in mass coordinates
@@ -89,10 +89,10 @@ masses:
 
 ```math
 \begin{aligned}
-\text{mass gradient}\qquad & \gamma=I(m)\,H,\qquad H_i={\textstyle\sum_{j>i}}\,g_j/p(t_j),\qquad I(m)=\mathrm{diag}(m)-mm^\top\\[3pt]
+\text{mass gradient}\qquad & \gamma=I(m)\,H,\qquad H_i={\textstyle\sum_{j\gt i}}\,g_j/p(t_j),\qquad I(m)=\mathrm{diag}(m)-mm^\top\\[3pt]
 \text{direction}\qquad & d=\mathcal A(\gamma),\qquad\text{for Adam: } d=\hat\mu/\bigl(\sqrt{\hat\nu}+\epsilon\bigr)\\[3pt]
 \text{step on the masses}\qquad & m\leftarrow m\odot e^{-\eta d}\big/\langle m,e^{-\eta d}\rangle\\[3pt]
-\text{back to thresholds}\qquad & t_j\leftarrow Q\bigl({\textstyle\sum_{i<j}}\,m_i\bigr)
+\text{back to thresholds}\qquad & t_j\leftarrow Q\bigl({\textstyle\sum_{i\lt j}}\,m_i\bigr)
 \end{aligned}
 ```
 
