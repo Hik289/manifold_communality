@@ -1,9 +1,9 @@
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 import torch
-from quantileadam.quantile import QuantileChart
-from quantileadam.optim import KnotOptimizer
-from quantileadam.kan import bspline_basis, gaussian_profile_levels
+from binmass.quantile import QuantileChart
+from binmass.optim import KnotOptimizer
+from binmass.kan import bspline_basis, gaussian_profile_levels
 
 torch.manual_seed(0)
 dt = torch.float64

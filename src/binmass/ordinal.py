@@ -3,10 +3,10 @@
     P(y <= j | x) = sigmoid(t_{j+1} - f(x)),   j = 0..C-2,   t_1 < ... < t_K,   K = C - 1,
 
 with an MLP predictor f.  The cutpoints are one group of ordered thresholds; they are trained by the same
-KnotOptimizer as KAN knots.  In quantile coordinates the chart is the latent law of y* = f(x) + logistic noise,
+KnotOptimizer as KAN knots.  In mass coordinates the chart is the latent law of y* = f(x) + logistic noise,
 so the masses are the model's marginal class probabilities.
 
-Usage: python -m quantileadam.ordinal --task california --classes 50 --cuts quantile --cut_lr 3e-2 --out r.json
+Usage: python -m binmass.ordinal --task california --classes 50 --cuts quantile --cut_lr 3e-2 --out r.json
 """
 import argparse, json, math, os, time
 import numpy as np

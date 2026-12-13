@@ -3,7 +3,7 @@ import math, os
 import numpy as np
 import torch
 
-DATA_ROOT = os.environ.get('QUANTILEADAM_DATA', os.path.join(os.path.dirname(__file__), '..', '..', 'data'))
+DATA_ROOT = os.environ.get('BINMASS_DATA', os.path.join(os.path.dirname(__file__), '..', '..', 'data'))
 
 
 # ---------------------------------------------------------------------------- synthetic functions

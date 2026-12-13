@@ -1,6 +1,6 @@
 import torch, time, sys
-from quantileadam.kan import KAN
-from quantileadam.optim import KnotOptimizer
+from binmass.kan import KAN
+from binmass.optim import KnotOptimizer
 dev = sys.argv[1] if len(sys.argv) > 1 else 'cpu'
 torch.set_num_threads(2)
 X = torch.randn(13000, 8, device=dev); y = torch.randn(13000, 1, device=dev)

@@ -110,7 +110,7 @@ def exp_equivariance(out, steps=3000, lrs=(1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1
     json.dump(res, open(out, 'w'))
 
 
-def exp_tail(out, deltas=(1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 3e-4, 1e-4), lr=3e-2, steps=20000):
+def exp_tail(out, deltas=(1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 3e-4, 1e-4), lr=3e-2, steps=100000):
     """One threshold (K=1) tracking the level 1 - delta of a Pareto(1.5) law from the median: steps until the
     level error falls below delta/2 (exact gradients F(t) - u*, so only the geometry matters)."""
     law = LAWS['pareto']
@@ -150,7 +150,7 @@ if __name__ == '__main__':
 
 def cutpoint_run(law_name, method, lr, K, c, steps=3000, batch=64, record_every=10, rng_seed=1):
     """Ordinal cutpoints without covariates: minimize E[-log m_J(t)], J ~ c, under the latent law.
-    The loss depends on t only through the masses, so the method in quantile coordinates is exactly
+    The loss depends on t only through the masses, so the method in mass coordinates is exactly
     equivariant under increasing maps of the latent variable."""
     law = LAWS[law_name]
     rng = np.random.default_rng(rng_seed)

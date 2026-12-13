@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Kolmogorov-Arnold networks: 51 regression tasks x {uniform grid, quantile grid, grid refresh, Adam on raw knots,
-# Adam on log-gaps, QuantileAdam} x knot step sizes (561 runs of 2000 epochs), then the ablations of QuantileAdam.
+# Kolmogorov-Arnold networks: 51 regression tasks x {uniform grid, equal-mass grid, grid refresh, Adam on raw knots,
+# Adam on log-gaps, BinMass} x knot step sizes (561 runs of 2000 epochs), then the ablations of BinMass.
 # GPUS=0,1 spreads the runs over two GPUs (3 runs per GPU); without GPUS the runs use WORKERS CPU processes.
 set -euo pipefail
 cd "$(dirname "$0")/.."

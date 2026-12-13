@@ -3,9 +3,9 @@ requires = ["setuptools>=61", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "quantileadam"
+name = "binmass"
 version = "1.0.0"
-description = "QuantileAdam: Adam for groups of ordered thresholds in quantile coordinates"
+description = "BinMass: optimizing groups of ordered thresholds through the histogram of the data"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"
@@ -17,7 +17,7 @@ test = ["pytest>=7", "scipy>=1.9"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["quantileadam*"]
+include = ["binmass*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

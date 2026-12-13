@@ -4,7 +4,7 @@ Modes
   fixed     knots are not trained.
   raw       Adam on the raw thresholds, then projection onto the ordered set (sort + minimal gap).
   width     Adam on (t_0, log gaps): t_j = t_0 + sum_{i<=j} exp(l_i)   (free-knot / log-ratio chart).
-  quantile  QuantileAdam: Adam on log-masses s_i = log m_i of the data distribution between consecutive
+  quantile  BinMass: Adam on log-masses s_i = log m_i of the data distribution between consecutive
             thresholds, m = (F(t_0), F(t_1)-F(t_0), ..., 1-F(t_{K-1})); thresholds back by t = Q(cumsum softmax s).
             F is a smoothed data CDF (QuantileChart), re-estimated online from the layer's inputs.
 The Adam moments of `width` and `quantile` live in their chart coordinates.
@@ -173,8 +173,8 @@ class KnotOptimizer:
                 l.knots.grad = None
 
 
-class QuantileAdam(KnotOptimizer):
-    """QuantileAdam (Algorithm 1 of the paper) for threshold modules.
+class BinMass(KnotOptimizer):
+    """BinMass (Algorithm 1 of the paper) for threshold modules.
 
     Every module holds one or more groups of ordered thresholds as a (G, K) parameter `knots`, provides
     `set_knots(t)`, and stores the latest (n, G) values of the variables the groups cut in `last_input`.
@@ -187,7 +187,7 @@ class QuantileAdam(KnotOptimizer):
 
 
 class Thresholds(torch.nn.Module):
-    """G groups of K ordered thresholds in the interface of KnotOptimizer and QuantileAdam."""
+    """G groups of K ordered thresholds in the interface of KnotOptimizer and BinMass."""
 
     def __init__(self, t0):
         super().__init__()

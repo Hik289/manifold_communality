@@ -1,7 +1,7 @@
-"""QuantileAdam on the 49 cutpoints of a 50-class ordinal regression (synthetic data, CPU, about 10 s)."""
+"""BinMass on the 49 cutpoints of a 50-class ordinal regression (synthetic data, CPU, about 10 s)."""
 import torch
 import torch.nn.functional as F
-from quantileadam import QuantileAdam, Thresholds
+from binmass import BinMass, Thresholds
 
 torch.manual_seed(0)
 n, d, C = 4000, 8, 50
@@ -12,7 +12,7 @@ y = torch.bucketize(z, torch.quantile(z, torch.arange(1, C) / C))               
 net = torch.nn.Sequential(torch.nn.Linear(d, 64), torch.nn.SiLU(), torch.nn.Linear(64, 1))
 cuts = Thresholds(torch.logit(torch.arange(1, C) / C))     # K = C - 1 cutpoints at equal masses
 opt = torch.optim.AdamW(net.parameters(), lr=1e-3)
-qopt = QuantileAdam([cuts], lr=1e-2)                       # Adam in quantile coordinates
+qopt = BinMass([cuts], lr=1e-2)                       # Adam as the base optimizer, in mass coordinates
 
 
 def nll(eta, t, y):

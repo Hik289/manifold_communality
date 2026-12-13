@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the paper below."
-title: "QuantileAdam: Adaptive Optimization of Ordered Thresholds in Quantile Coordinates"
+title: "BinMass: Optimizing Ordered Thresholds through the Histogram of the Data"
 type: software
 authors:
   - name: "Anonymous Authors"
@@ -8,14 +8,14 @@ license: MIT
 repository-code: "https://github.com/Hik289/manifold_communality"
 keywords:
   - optimization
-  - adaptive optimization
+  - first-order optimization
   - ordered thresholds
-  - quantiles
+  - histograms
   - Kolmogorov-Arnold networks
   - ordinal regression
 preferred-citation:
   type: generic
-  title: "QuantileAdam: Adaptive Optimization of Ordered Thresholds in Quantile Coordinates"
+  title: "BinMass: Optimizing Ordered Thresholds through the Histogram of the Data"
   authors:
     - name: "Anonymous Authors"
   year: 2027

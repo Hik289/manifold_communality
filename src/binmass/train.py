@@ -1,6 +1,6 @@
 """Train a KAN with trainable knots; the knots are moved by one of the KnotOptimizer modes.
 
-python -m quantileadam.train --task fn:bessel@gauss --widths 1,1 --knots quantile --epochs 2000 --out run.json
+python -m binmass.train --task fn:bessel@gauss --widths 1,1 --knots quantile --epochs 2000 --out run.json
 """
 import argparse, json, math, os, time
 import numpy as np

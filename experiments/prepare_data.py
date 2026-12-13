@@ -1,4 +1,4 @@
-"""Prepare the data sets as .npz files under $QUANTILEADAM_DATA (default ../data relative to this file).
+"""Prepare the data sets as .npz files under $BINMASS_DATA (default ../data relative to this file).
 
 tabular/<name>.npz : X (n, d) float, y (n,), kind in {reg, cls}; numerical features only (categoricals are
                      ordinal-coded only where they are ordered; otherwise dropped), rows with missing values dropped.
@@ -7,7 +7,7 @@ images/<name>.npz  : Xtr, ytr, Xte, yte (uint8 images).
 import os, sys
 import numpy as np
 
-ROOT = os.environ.get('QUANTILEADAM_DATA', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
+ROOT = os.environ.get('BINMASS_DATA', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
 os.makedirs(os.path.join(ROOT, 'tabular'), exist_ok=True)
 os.makedirs(os.path.join(ROOT, 'images'), exist_ok=True)
 

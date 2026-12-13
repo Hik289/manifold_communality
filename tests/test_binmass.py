@@ -1,8 +1,8 @@
-"""Numerical checks of the guarantees of QuantileAdam (validity, mass ratios, equivariance, conditioning)."""
+"""Numerical checks of the guarantees of BinMass (validity, mass ratios, equivariance, conditioning)."""
 import math
 import numpy as np
 import torch
-from quantileadam import QuantileAdam, QuantileChart, Thresholds
+from binmass import BinMass, QuantileChart, Thresholds
 
 dt = torch.float64
 
@@ -19,7 +19,7 @@ def make_problem(K=9, G=2, lr=1e-2):
     ch = chart_from(x)
     t0 = ch.quantile(torch.arange(1, K + 1, dtype=dt).repeat(G, 1) / (K + 1))
     mod = Thresholds(t0)
-    opt = QuantileAdam([mod], lr=lr, chart_ema=0.0)
+    opt = BinMass([mod], lr=lr, chart_ema=0.0)
     opt.charts[0] = ch
     return mod, opt, ch
 
@@ -51,11 +51,11 @@ def test_mass_ratio_bound():
 
 
 def test_equivariance_under_affine_maps():
-    """With transported charts, QuantileAdam commutes with an increasing affine change of variables."""
+    """With transported charts, BinMass commutes with an increasing affine change of variables."""
     a, b = 7.5, -3.0
     mod, opt, ch = make_problem(lr=0.05)
     mod2 = Thresholds(a * mod.knots.detach().to(dt) + b)
-    opt2 = QuantileAdam([mod2], lr=0.05, chart_ema=0.0)
+    opt2 = BinMass([mod2], lr=0.05, chart_ema=0.0)
     ch2 = QuantileChart(ch.q.shape[0], M=ch.M, dtype=dt, ema=0.0)
     ch2.q, ch2.ready = a * ch.q + b, True
     opt2.charts[0] = ch2
@@ -71,7 +71,7 @@ def test_equivariance_under_affine_maps():
 
 
 def test_fisher_condition_number_below_two():
-    """After Adam's diagonal scaling, the Fisher matrix in quantile coordinates has condition number
+    """After Adam's diagonal scaling, the Fisher matrix in mass coordinates has condition number
     kappa <= min{(1 - m_min) / (1 - m_max), 2 (1 - m_min)} < 2 for every mass vector."""
     rng = np.random.default_rng(0)
     for _ in range(2000):

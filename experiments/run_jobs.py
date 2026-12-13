@@ -1,6 +1,6 @@
 """Run the lines of a job list in parallel, from the repository root.
 
-Every line is one run, `python -m quantileadam.<module> <args> --out results/<grid>/<task>/<run>.json`. A run whose
+Every line is one run, `python -m binmass.<module> <args> --out results/<grid>/<task>/<run>.json`. A run whose
 output file exists is skipped, so an interrupted grid resumes where it stopped. With --gpus, runs are spread over
 the listed GPUs (at most --per-gpu at a time on each); otherwise they run on the CPU.
 
@@ -38,7 +38,7 @@ def main():
                        PYTHONPATH=os.path.join(ROOT, 'src') + os.pathsep + os.environ.get('PYTHONPATH', ''))
             if slot is None:
                 env['CUDA_VISIBLE_DEVICES'] = ''
-                if 'quantileadam.train' in cmd:
+                if 'binmass.train' in cmd:
                     cmd += ' --device cpu'
             else:
                 env['CUDA_VISIBLE_DEVICES'] = slot

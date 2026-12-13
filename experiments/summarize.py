@@ -26,7 +26,7 @@ def geo(values):
 def change(ratio):
     """Relative change of a ratio of errors, as a signed percentage."""
     c = 100 * (ratio - 1)
-    return '±0%' if abs(c) < 0.5 else f'{c:+.0f}%'.replace('-', '−')
+    return '0%' if abs(c) < 0.5 else f'{c:+.0f}%'.replace('-', '−')
 
 
 SUP = str.maketrans('-0123456789', '⁻⁰¹²³⁴⁵⁶⁷⁸⁹')
@@ -52,8 +52,8 @@ def table(header, rows, align=None):
 
 # ===================================================================================== Kolmogorov-Arnold networks
 KAN_FAMS = ['fixed_unif', 'fixed', 'refresh', 'width', 'raw', 'quantile']
-KAN_NAME = {'fixed_unif': 'Fixed uniform grid', 'fixed': 'Fixed quantile grid', 'refresh': 'Grid refresh',
-            'width': 'Adam, log-gaps', 'raw': 'Adam, raw knots', 'quantile': '**QuantileAdam**'}
+KAN_NAME = {'fixed_unif': 'Fixed uniform grid', 'fixed': 'Fixed equal-mass grid', 'refresh': 'Grid refresh',
+            'width': 'Adam, log-gaps', 'raw': 'Adam, raw knots', 'quantile': '**BinMass**'}
 SUITES = [('F_', 'Feynman'), ('S_', 'Special'), ('T_', 'Synthetic')]
 
 
@@ -105,8 +105,15 @@ def summarize_kan(path):
     for f in KAN_FAMS:
         body.append([KAN_NAME[f]] + [bold(f'{G[(f, n)]:.2f}', abs(G[(f, n)] - best[n]) < 5e-4) for n, _ in suites]
                     + [bold(wins[f], wins[f] == max(wins.values())), crossings(f), empty(f)])
-    body.append(['*QuantileAdam vs. Adam, raw*'] + [change(G[('quantile', n)] / G[('raw', n)]) for n, _ in suites]
-                + ['', '', ''])
+    cross = {f: statistics.median([(rows[t][f].get('stats') or {}).get('crossings', 0) or 0 for t in tasks])
+             for f in ('quantile', 'raw')}
+    emp = {f: [rows[t][f]['kstats'][0]['empty_core_frac'] for t in tasks if rows[t][f].get('kstats')]
+           for f in ('quantile', 'raw')}
+    emp = {f: sum(v) / len(v) for f, v in emp.items()}
+    body.append(['*BinMass vs. Adam, raw*'] + [change(G[('quantile', n)] / G[('raw', n)]) for n, _ in suites]
+                + [f"{wins['quantile'] - wins['raw']:+d}".replace('-', '−'),
+                   change(cross['quantile'] / cross['raw']) if cross['raw'] else '0',
+                   change(emp['quantile'] / emp['raw']) if emp['raw'] else '0'])
     print(f'### Kolmogorov–Arnold networks ({len(tasks)} tasks)\n')
     print('Test RMSE divided by that of the fixed uniform grid, geometric mean over the tasks of each suite (lower is '
           'better). Wins: tasks on which the method has the lowest test RMSE. Knot crossings: median number of knot '
@@ -134,7 +141,7 @@ def summarize_ablation(path, base_path):
         te = (json.load(open(fn)).get('best') or {}).get('test')
         return te if te is not None and math.isfinite(te) else None
 
-    body = [['**QuantileAdam** (default)', '1.00', '–', '–']]
+    body = [['**BinMass** (default)', '1.00', '0', '0']]
     for var, base, desc in ABLATIONS:
         ratios = []
         for d in sorted(glob.glob(os.path.join(path, '*'))):
@@ -193,12 +200,12 @@ def summarize_ordinal(path):
     for lab, C in [('≈ 50', 50), ('≈ 200', 200)]:
         ks = [k for k in main if k[1] == C]
         if ks:
-            body.append([f'*QuantileAdam vs. Adam, raw, C {lab}*', '', '', '', '',
-                         change(geo(rows[k]['quantile']['te'] / rows[k]['raw']['te'] for k in ks))])
+            body.append([f'*Change against Adam, raw, C {lab}*', '']
+                        + [change(geo(rows[k][f]['te'] / rows[k]['raw']['te'] for k in ks)) for f in ORD_FAMS])
     print('### Ordinal regression\n')
     print('Test negative log-likelihood (nats, lower is better) of a cumulative-logit model; C: number of classes. '
-          'Last rows: change of QuantileAdam against Adam on raw cutpoints, geometric mean over the data sets.\n')
-    print(table(['Data set', 'C', 'Fixed cutpoints', 'Adam, raw', 'Adam, log-gaps', '**QuantileAdam**'], body))
+          'Last rows: change of every method against Adam on raw cutpoints, geometric mean over the data sets.\n')
+    print(table(['Data set', 'C', 'Fixed cutpoints', 'Adam, raw', 'Adam, log-gaps', '**BinMass**'], body))
     print()
     sweep = sorted([k for k in rows if k[0] == 'kin8nm'], key=key)
     if len(sweep) > 3:
@@ -208,16 +215,16 @@ def summarize_ordinal(path):
             body.append([k[1], f"{100 * (r['raw']['te'] / r['quantile']['te'] - 1):+.1f}%",
                          f"{100 * (r['width']['te'] / r['quantile']['te'] - 1):+.1f}%", r['raw']['ep'], r['quantile']['ep']])
         print('### Number of classes (Kin8nm)\n')
-        print('Excess test NLL of Adam on raw cutpoints and on log-gaps over QuantileAdam, and the epoch of the best '
+        print('Excess test NLL of Adam on raw cutpoints and on log-gaps over BinMass, and the epoch of the best '
               'validation NLL.\n')
-        print(table(['Classes', 'Adam, raw', 'Adam, log-gaps', 'Best epoch, raw', 'Best epoch, QuantileAdam'], body))
+        print(table(['Classes', 'Adam, raw', 'Adam, log-gaps', 'Best epoch, raw', 'Best epoch, BinMass'], body))
         print()
 
 
 # ===================================================================================== controlled problems
 LAWS = [('uniform', 'U(−1,1)'), ('normal', 'N(0,1)'), ('normal_0.01', 'N(0,10⁻⁴)'), ('normal_100', 'N(0,10⁴)'),
         ('lognormal', 'Log-normal'), ('cauchy', 'Cauchy'), ('pareto', 'Pareto')]
-CUT_METH = [('raw', 'Adam, raw'), ('width', 'Adam, log-gaps'), ('quantile', '**QuantileAdam**')]
+CUT_METH = [('raw', 'Adam, raw'), ('width', 'Adam, log-gaps'), ('quantile', '**BinMass**')]
 CUT_LRS = ['0.001', '0.003', '0.01', '0.03', '0.1', '0.3']
 
 
@@ -231,7 +238,7 @@ def summarize_controlled(path):
         print('### Fisher conditioning\n')
         print('Condition number of the Fisher matrix of bin membership after diagonal scaling, at the equal masses of '
               'K thresholds under a uniform law (in raw coordinates the value is the same for every law).\n')
-        print(table(['K', 'Raw thresholds', 'Log-gaps', '**Quantile coordinates**'], body))
+        print(table(['K', 'Raw thresholds', 'Log-gaps', '**Mass coordinates**'], body))
         print()
     fn = os.path.join(path, 'cutpoints.json')
     if os.path.exists(fn):
@@ -252,19 +259,19 @@ def summarize_controlled(path):
                             + [f'{max(v) / min(v):.0f}' if max(v) / min(v) >= 100 else f'{max(v) / min(v):.1f}'])
         print('### Cutpoints under seven latent laws\n')
         print('Final KL(c‖m) to the target masses after 3000 Adam steps, at the best of six step sizes for each method '
-              'and law. Spread: largest over smallest entry of a row; QuantileAdam is invariant to the law.\n')
+              'and law. Spread: largest over smallest entry of a row; BinMass is invariant to the law.\n')
         print(table(['', 'Method'] + [n for _, n in LAWS] + ['Spread'], body, ['l', 'l'] + ['r'] * (len(LAWS) + 1)))
         print()
     fn = os.path.join(path, 'tail.json')
     if os.path.exists(fn):
         r = json.load(open(fn))
         ds = sorted({float(k.split('|')[1]) for k in r}, reverse=True)
-        fmt = lambda v: '> 2·10⁴' if v is None else str(v)
+        fmt = lambda v: 'not reached' if v is None else f'{v:,}'
         body = [[f'{d:g}', fmt(r[f'raw|{d:g}']), bold(fmt(r[f'quantile|{d:g}']), True)] for d in ds]
         print('### A far threshold\n')
         print('Steps for one threshold to move from the median to the level 1 − δ of a Pareto law with index 1.5 (Adam, '
-              'step size 0.03, at most 2·10⁴ steps). With one threshold, log-gaps coincide with raw coordinates.\n')
-        print(table(['δ', 'Adam, raw', '**QuantileAdam**'], body))
+              'step size 0.03, at most 10⁵ steps). With one threshold, log-gaps coincide with raw coordinates.\n')
+        print(table(['δ', 'Adam, raw', '**BinMass**'], body))
         print()
 
 

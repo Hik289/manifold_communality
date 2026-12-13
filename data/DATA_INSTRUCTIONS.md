@@ -1,7 +1,7 @@
 # Data
 
 `python experiments/prepare_data.py` downloads the regression data sets from OpenML with scikit-learn and stores
-them as `.npz` files under `data/tabular/` (or under `$QUANTILEADAM_DATA` if it is set). Only numerical features are
+them as `.npz` files under `data/tabular/` (or under `$BINMASS_DATA` if it is set). Only numerical features are
 kept and rows with missing values are dropped. The ordinal tasks cut the regression target into classes of equal
 training frequency when they are loaded.
 
@@ -16,4 +16,4 @@ training frequency when they are loaded.
 | Wine quality | 287 | ordinal regression (7 grades) |
 
 The Feynman equations, the special functions and the synthetic functions of the KAN experiments are generated on
-the fly by `src/quantileadam/feynman.py`, `special.py` and `data.py`; they need no download.
+the fly by `src/binmass/feynman.py`, `special.py` and `data.py`; they need no download.
